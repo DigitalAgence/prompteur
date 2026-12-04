@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111318">
+<title>Prompteur Studio — Digital Agence</title>
+<style>
+:root{--bg:#0e1015;--panel:#171b23;--panel2:#202632;--line:#303846;--muted:#aab3c2;--white:#f7f8fb;--gold:#d4af37;--gold2:#f0d477;--green:#73d6a0;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{height:68px;padding:0 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;background:#11141a}
+.logo{font-size:15px;letter-spacing:.13em;font-weight:800}.logo span{color:var(--gold)}.sub{font-size:12px;color:var(--muted)}
+main{max-width:1600px;margin:auto;padding:20px;display:grid;grid-template-columns:370px minmax(0,1fr);gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+h2{font-size:15px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:12px;margin:13px 0 6px}
+input[type=text],textarea,select{width:100%;border:1px solid #3b4555;background:#0e1219;color:var(--white);border-radius:9px;padding:11px;font:inherit}
+textarea{height:260px;resize:vertical;line-height:1.55}
+input[type=range]{width:100%;accent-color:var(--gold)}
+button{border:1px solid transparent;border-radius:9px;padding:10px 12px;font:600 13px inherit;cursor:pointer;background:var(--gold);color:#171717}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:var(--panel2);border-color:#3b4555;color:var(--white)}
+button.ghost{background:transparent;border-color:#3b4555;color:var(--muted)}
+button.active{border-color:var(--gold);color:var(--gold2);background:#332c19}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{flex:1}
+small,.hint{color:var(--muted);font-size:11px}.value{color:var(--gold2);font-weight:700}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.preview{display:flex;flex-direction:column;gap:10px;min-width:0}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 4px;color:var(--muted);font-size:12px}
+#stage{height:calc(100vh - 155px);min-height:470px;max-height:1000px;overflow:hidden;position:relative;background:#030405;border:1px solid #303846;border-radius:16px;padding:0 9%;cursor:pointer}
+#stage:before,#stage:after{content:"";position:absolute;z-index:3;left:0;right:0;height:20%;pointer-events:none}
+#stage:before{top:0;background:linear-gradient(#030405,transparent)}#stage:after{bottom:0;background:linear-gradient(transparent,#030405)}
+#guide{position:absolute;z-index:4;left:5%;right:5%;top:43%;border-top:1px solid #d4af3755;pointer-events:none}
+#display{white-space:pre-wrap;text-align:center;font-size:44px;line-height:1.55;font-weight:600;max-width:1100px;margin:0 auto;padding:42vh 0 55vh;transform-origin:center}
+#stage.mirror #display{transform:scaleX(-1)}
+#countdown{display:none;position:absolute;inset:0;z-index:6;background:#030405eF;align-items:center;justify-content:center;font-size:clamp(90px,18vw,200px);font-weight:800;color:var(--gold)}
+#countdown.show{display:flex}
+.statusline{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:4px 9px}
+.pill.live{color:var(--green);border-color:#356a50}
+details summary{cursor:pointer;color:var(--muted);font-size:12px;margin-top:14px}
+#scriptsList{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.script-chip{font-size:11px;padding:6px 9px;background:var(--panel2);border:1px solid var(--line);color:var(--white);border-radius:7px;cursor:pointer}
+#notice{min-height:18px;color:var(--gold2);font-size:11px;margin-top:7px}
+body.fullscreen header{height:48px}body.fullscreen main{display:block;padding:8px;max-width:none}body.fullscreen .panel{display:none}body.fullscreen #stage{height:calc(100vh - 92px);max-height:none}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}#stage{height:58vh;min-height:350px}#display{font-size:32px}header{padding:0 14px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="logo"><span>PROMPTEUR</span> STUDIO</div><div class="sub">par Digital Agence</div></div>
+ <div class="sub">Application locale • vos textes restent sur cet appareil</div>
+</header>
+<main>
+<section class="panel">
+ <h2>Préparer votre discours</h2>
+ <label for="title">Nom du texte</label><input id="title" type="text" placeholder="Ex. Présentation Gourmet Academy">
+ <label for="script">Votre texte</label>
+ <textarea id="script" spellcheck="true" placeholder="Collez ou écrivez votre discours ici…"></textarea>
+ <div class="row" style="margin-top:8px">
+  <button class="secondary" id="saveScript">＋ Enregistrer</button>
+  <button class="secondary" id="importBtn">Importer un .txt</button>
+  <input id="fileInput" type="file" accept=".txt,text/plain" hidden>
+ </div>
+ <div id="scriptsList"></div>
+ <div class="divider"></div>
+ <h2>Réglages de lecture</h2>
+ <div class="row">
+  <div><label for="speed">Vitesse <b class="value" id="speedVal">45 px/s</b></label><input id="speed" type="range" min="10" max="180" value="45"></div>
+  <div><label for="fontSize">Taille <b class="value" id="fontVal">44 px</b></label><input id="fontSize" type="range" min="22" max="76" value="44"></div>
+ </div>
+ <label for="lineHeight">Espacement <b class="value" id="lineVal">1,55</b></label><input id="lineHeight" type="range" min="12" max="22" value="15.5" step=".5">
+ <div class="grid2" style="margin-top:8px">
+  <button class="secondary" id="mirror">Mode miroir : non</button>
+  <button class="secondary" id="guideBtn">Repère : oui</button>
+  <button class="secondary" id="countBtn">Compte à rebours : 3 s</button>
+  <button class="secondary" id="voiceBtn">Suivi vocal : désactivé</button>
+  <button class="secondary" id="micTestBtn">🎙 Autoriser / tester le micro</button>
+ </div>
+ <div class="hint" id="voiceHint">Étape 1 : cliquez sur « Autoriser / tester le micro » pour déclencher la demande d’accès. Étape 2 : activez le suivi vocal. Ouvrez cette page dans Chrome.</div>
+ <div class="hint" id="micStatus" role="status" aria-live="polite">Microphone : pas encore testé.</div>
+ <div class="actions">
+  <button id="start">▶ Démarrer</button><button class="secondary" id="pause">Ⅱ Pause</button><button class="secondary" id="restart">↺ Recommencer</button>
+ </div>
+ <div class="actions">
+  <button class="secondary" id="fullscreen">⛶ Plein écran</button><button class="secondary" id="export">Exporter le texte</button>
+ </div>
+ <div id="notice"></div>
+ <details><summary>Raccourcis clavier</summary><p class="hint">Espace : lecture/pause • ↑ / ↓ : vitesse • ← / → : petit déplacement • Échap : quitter le plein écran.</p></details>
+</section>
+<section class="preview">
+ <div class="topline"><span id="previewTitle">APERÇU DU PROMPTEUR</span><span class="pill" id="state">EN PAUSE</span></div>
+ <div id="stage"><div id="guide"></div><div id="display">Collez votre texte dans le panneau de gauche, puis cliquez sur Démarrer.</div><div id="countdown"></div></div>
+ <div class="statusline"><span id="progress">0 % parcouru</span><span id="remaining">Prêt à lire</span></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let running=false,raf=0,last=0,offset=0,mirror=false,guide=true,countdownSeconds=3,counting=false,voiceMode=false,recognition=null,voiceActive=false,lastMatched=0;
+const stage=$('stage'),display=$('display');
+const clean=s=>(s||'').toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9' ]/g,' ').replace(/\\s+/g,' ').trim();
+function scriptTokens(){
+ const raw=$('script').value.trim(), re=/[\\p{L}\\p{N}']+/gu, out=[]; let m;
+ while((m=re.exec(raw))!==null) out.push({raw:m[0],norm:clean(m[0]),start:m.index,end:m.index+m[0].length});
+ return out;
+}
+function notify(s){$('notice').textContent=s;setTimeout(()=>{if($('notice').textContent===s)$('notice').textContent=''},4000)}
+function render(){display.textContent=$('script').value.trim()||'Votre texte apparaîtra ici.';$('previewTitle').textContent=($('title').value.trim()||'APERÇU DU PROMPTEUR').toLocaleUpperCase('fr-FR');}
+function maxScroll(){return Math.max(0,display.scrollHeight-stage.clientHeight)}
+function progress(){let m=maxScroll(),p=m?Math.min(100,Math.round(offset/m*100)):0;$('progress').textContent=p+' % parcouru';$('remaining').textContent=p>=100?'Fin du texte':running?'Lecture en cours':'Prêt à lire'}
+function setState(s,live=false){$('state').textContent=s;$('state').classList.toggle('live',live)}
+function stopVoice(){if(recognition){try{recognition.stop()}catch(e){}}voiceActive=false}
+function pause(){running=false;cancelAnimationFrame(raf);stopVoice();setState('EN PAUSE');progress()}
+function frame(t){if(!running)return;if(last){let dt=Math.min((t-last)/1000,.06);offset+=Number($('speed').value)*dt;}last=t;offset=Math.min(offset,maxScroll());display.style.marginTop=(-offset)+'px';progress();if(offset>=maxScroll()){pause();setState('TERMINÉ');return;}raf=requestAnimationFrame(frame)}
+function begin(){if(running)return;render();running=true;last=0;setState(voiceMode?'SUIVI VOCAL':'LECTURE',true);raf=requestAnimationFrame(frame);if(voiceMode)startVoice()}
+function start(){if(counting)return;pause();counting=true;let n=countdownSeconds;$('countdown').classList.add('show');$('countdown').textContent=n?String(n):'GO';if(!n){counting=false;$('countdown').classList.remove('show');begin();return;}let timer=setInterval(()=>{n--;$('countdown').textContent=n?String(n):'GO';if(n<=0){clearInterval(timer);setTimeout(()=>{$('countdown').classList.remove('show');counting=false;begin()},350)}},1000)}
+function reset(){pause();offset=0;lastMatched=0;display.style.marginTop='0px';progress()}
+$('script').addEventListener('input',()=>{let was=running;reset();render();if(was)begin()});$('title').addEventListener('input',render);
+$('speed').oninput=()=>$('speedVal').textContent=$('speed').value+' px/s';
+$('fontSize').oninput=()=>{display.style.fontSize=$('fontSize').value+'px';$('fontVal').textContent=$('fontSize').value+' px'};
+$('lineHeight').oninput=()=>{let v=Number($('lineHeight').value)/10;display.style.lineHeight=v;$('lineVal').textContent=v.toFixed(2).replace('.',',')};
+$('start').onclick=start;$('pause').onclick=pause;$('restart').onclick=()=>{reset();start()};
+stage.onclick=()=>running?pause():start();
+$('mirror').onclick=()=>{mirror=!mirror;stage.classList.toggle('mirror',mirror);$('mirror').textContent='Mode miroir : '+(mirror?'oui':'non')};
+$('guideBtn').onclick=()=>{guide=!guide;$('guide').style.display=guide?'block':'none';$('guideBtn').textContent='Repère : '+(guide?'oui':'non')};
+$('countBtn').onclick=()=>{countdownSeconds=countdownSeconds===3?5:countdownSeconds===5?0:3;$('countBtn').textContent='Compte à rebours : '+(countdownSeconds?countdownSeconds+' s':'désactivé')};
+
+async function requestMicrophone(){
+ const status=$('micStatus');
+ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+  status.textContent='Microphone : accès non disponible dans ce contexte. Ouvrez le fichier avec Chrome ou Edge à jour, idéalement depuis une adresse HTTPS ou localhost.';
+  notify('Le navigateur ne permet pas de demander le microphone depuis cette page.');
+  return false;
+ }
+ try{
+  status.textContent='Microphone : demande d’autorisation…';
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const tracks=stream.getTracks();
+  tracks.forEach(t=>t.stop());
+  status.textContent='Microphone : autorisé et détecté. Vous pouvez activer le suivi vocal.';
+  notify('Microphone autorisé.');
+  return true;
+ }catch(err){
+  let msg='Accès au microphone refusé ou indisponible.';
+  if(err.name==='NotAllowedError'||err.name==='PermissionDeniedError')msg='Accès refusé. Cliquez sur le cadenas près de l’adresse du site, puis autorisez le microphone. Si le fichier est ouvert en local, essayez de l’ouvrir dans Chrome ou Edge.';
+  else if(err.name==='NotFoundError'||err.name==='DevicesNotFoundError')msg='Aucun microphone détecté. Branchez ou sélectionnez un microphone.';
+  else if(err.name==='NotReadableError'||err.name==='TrackStartError')msg='Le microphone est utilisé par une autre application ou ne peut pas démarrer.';
+  status.textContent='Microphone : '+msg;
+  notify(msg);
+  return false;
+ }
+}
+function setupRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){notify('La reconnaissance vocale n’est pas prise en charge ici. Ouvrez cette page dans Google Chrome.');return false;}
+ recognition=new SR();
+ recognition.lang='fr-FR'; recognition.continuous=true; recognition.interimResults=true; recognition.maxAlternatives=1;
+ recognition.onstart=()=>{voiceActive=true;setState('ÉCOUTE DE VOTRE VOIX',true);};
+ recognition.onresult=e=>{
+  let phrase='';
+  // Lire les résultats récents, y compris l’intermédiaire, pour réagir sans attendre la fin d’une phrase.
+  for(let i=Math.max(0,e.resultIndex-1);i<e.results.length;i++) phrase+=' '+e.results[i][0].transcript;
+  const spoken=clean(phrase).split(' ').filter(Boolean).slice(-9);
+  if(spoken.length<2)return;
+  const tokens=scriptTokens(); if(!tokens.length)return;
+  let bestStart=-1,bestCount=0,bestScore=0;
+  const from=Math.max(0,lastMatched-7),to=Math.min(tokens.length-1,lastMatched+100);
+  for(let i=from;i<=to;i++){
+   let matches=0,run=0,maxRun=0;
+   for(let j=0;j<spoken.length;j++){
+    if(tokens[i+j] && tokens[i+j].norm===spoken[j]){matches++;run++;maxRun=Math.max(maxRun,run);}
+    else run=0;
+   }
+   const score=matches + maxRun*0.35;
+   if(score>bestScore){bestScore=score;bestStart=i;bestCount=spoken.length;}
+  }
+  // Exiger une correspondance suffisante pour éviter les sauts dus aux mots mal reconnus.
+  if(bestStart<0 || bestScore<Math.max(2.2,spoken.length*0.42))return;
+  const matchedIndex=Math.min(tokens.length-1,bestStart+bestCount-1);
+  lastMatched=Math.max(lastMatched,matchedIndex+1);
+  const node=display.firstChild;
+  if(!node)return;
+  const range=document.createRange();
+  range.setStart(node,tokens[matchedIndex].start);
+  range.setEnd(node,tokens[matchedIndex].end);
+  const wordRect=range.getBoundingClientRect(), stageRect=stage.getBoundingClientRect();
+  const target=offset+(wordRect.top-stageRect.top)-stage.clientHeight*0.43;
+  offset=Math.max(0,Math.min(maxScroll(),target));
+  display.style.marginTop=(-offset)+'px';
+  progress();
+ };
+ recognition.onerror=e=>{
+  voiceActive=false;
+  if(e.error==='not-allowed'||e.error==='service-not-allowed')notify('Micro refusé : autorisez le microphone dans les paramètres du site puis rechargez la page.');
+  else if(e.error==='audio-capture')notify('Aucun microphone détecté. Vérifiez votre micro et sa connexion.');
+  else if(e.error!=='no-speech'&&e.error!=='aborted')notify('Erreur de reconnaissance vocale : '+e.error);
+ };
+ recognition.onend=()=>{
+  voiceActive=false;
+  if(running&&voiceMode){setTimeout(()=>{if(running&&voiceMode){try{recognition.start()}catch(e){}}},250);}
+ };
+ return true;
+}
+function startVoice(){
+ if(!recognition&&!setupRecognition())return;
+ try{recognition.start();}catch(e){notify('Le microphone ne démarre pas. Vérifiez son autorisation dans Chrome, puis relancez.');}
+}
+$('micTestBtn').onclick=async()=>{await requestMicrophone();};
+$('voiceBtn').onclick=async()=>{
+ if(!voiceMode){
+  const ok=await requestMicrophone();
+  if(!ok)return;
+  voiceMode=true;
+ }else{
+  voiceMode=false;
+  if(running)pause();
+ }
+ $('voiceBtn').textContent='Suivi vocal : '+(voiceMode?'activé':'désactivé');
+ $('voiceBtn').classList.toggle('active',voiceMode);
+ $('voiceHint').textContent=voiceMode?'Le texte suit les mots reconnus. Gardez le microphone proche et parlez distinctement.':'Cliquez sur « Autoriser / tester le micro » avant d’activer le suivi vocal.';
+ if(running&&voiceMode)begin();
+};
+function getScripts(){try{return JSON.parse(localStorage.getItem('prompteurStudioScripts')||'[]')}catch(e){return []}}
+function putScripts(a){localStorage.setItem('prompteurStudioScripts',JSON.stringify(a));}
+function listScripts(){let box=$('scriptsList');box.innerHTML='';getScripts().forEach((s,i)=>{let b=document.createElement('button');b.className='script-chip';b.textContent=s.title||'Texte '+(i+1);b.title='Charger ce texte';b.onclick=()=>{$('title').value=s.title;$('script').value=s.text;reset();render();notify('Texte chargé.')};box.appendChild(b)})}
+$('saveScript').onclick=()=>{let text=$('script').value.trim();if(!text){notify('Ajoutez un texte avant de l’enregistrer.');return}let a=getScripts(),title=$('title').value.trim()||'Sans titre';let i=a.findIndex(x=>x.title===title);let obj={title,text};if(i>=0)a[i]=obj;else a.unshift(obj);putScripts(a.slice(0,30));listScripts();notify('Texte enregistré sur cet appareil.')};
+$('importBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{$('script').value=await f.text();$('title').value=f.name.replace(/\\.txt$/i,'');reset();render();notify('Fichier importé.')}catch(err){notify('Lecture du fichier impossible.')}e.target.value=''};
+$('export').onclick=()=>{let blob=new Blob([$('script').value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=($('title').value.trim()||'mon-texte')+'.txt';a.click();URL.revokeObjectURL(url)};
+$('fullscreen').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){notify('Plein écran non disponible dans ce navigateur.')}};
+document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fullscreen',!!document.fullscreenElement));
+document.addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;if(e.code==='Space'){e.preventDefault();running?pause():start()}if(e.key==='ArrowUp'){$('speed').value=Math.min(180,+$('speed').value+5);$('speed').oninput()}if(e.key==='ArrowDown'){$('speed').value=Math.max(10,+$('speed').value-5);$('speed').oninput()}if(e.key==='ArrowLeft'){offset=Math.max(0,offset-100);display.style.marginTop=-offset+'px';progress()}if(e.key==='ArrowRight'){offset=Math.min(maxScroll(),offset+100);display.style.marginTop=-offset+'px';progress()}});
+try{let p=JSON.parse(localStorage.getItem('prompteurStudioPrefs')||'{}');if(p.speed)$('speed').value=p.speed;if(p.font)$('fontSize').value=p.font;if(p.line)$('lineHeight').value=p.line; }catch(e){}
+$('speed').oninput();$('fontSize').oninput();$('lineHeight').oninput();render();listScripts();progress();
+window.addEventListener('beforeunload',()=>{localStorage.setItem('prompteurStudioPrefs',JSON.stringify({speed:$('speed').value,font:$('fontSize').value,line:$('lineHeight').value}))});
+</script>
+</body></html>
